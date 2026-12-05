@@ -1,229 +1,262 @@
-import React, { useState, useEffect } from 'react';
-import { motion, animate, useMotionValue } from 'framer-motion';
-import { FiExternalLink, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FiArrowUpRight, FiAward, FiGithub, FiX } from 'react-icons/fi';
+import { projects, achievements, techs } from '../../data/content';
 
-const projects = [
-    {
-        id: 9,
-        title: "3D Human Web",
-        desc: "An immersive 3D web experience featuring a fully interactive human model rendered in real-time on the browser. Built with cutting-edge Three.js and React Three Fiber for fluid 3D animations, camera controls, and dynamic lighting — a showcase of modern frontend 3D capabilities.",
-        tags: ["React", "Three.js", "React Three Fiber", "3D", "WebGL"],
-        link: "https://3d-human-web.vercel.app/"
-    },
-    {
-        id: 8,
-        title: "LTE Lyzer — WebGIS",
-        desc: "A WebGIS platform for visualizing and analyzing LTE network coverage data across geographic regions. Features interactive maps, signal quality heatmaps, and layer-based spatial data exploration to support telecommunications network planning.",
-        tags: ["WebGIS", "Leaflet.js", "Spatial Data", "Network Analysis"],
-        link: "https://lte-lyzer.atmadja.id/"
-    },
-    {
-        id: 7,
-        title: "MindSight",
-        desc: "AI-powered emotional intelligence platform that helps users discover their inner self through facial analysis and psychology-based personalized insights.",
-        tags: ["React", "AI", "Facial Analysis", "Mood Tracker"],
-        link: "https://mindsight-web-delta.vercel.app/"
-    },
-    {
-        id: 5,
-        title: "WorkLab Insight",
-        desc: "A comprehensive economic analytics platform designed to visualize critical labor market data. Features interactive dashboards for tracking unemployment rates, labor issues, and regional economic growth.",
-        tags: ["Tailwind CSS", "Recharts", "Data Vis"],
-        link: "https://worklabinsight.vercel.app/index.html"
-    },
-    {
-        id: 6,
-        title: "NutriGuard",
-        desc: "Integrated health platform featuring AI-powered food scanning (NutriScan) utilizing an image detection model, family profile management, and smart recipe generation. Uses Groq API for rapid analysis and Laravel/Python backend.",
-        tags: ["React.js", "Laravel", "Python", "Groq API"],
-    },
-    {
-        id: 1,
-        title: "QC Machine Production App",
-        desc: "A production-quality control app used by operators to perform, log, and monitor machine quality checks. Features photo attachments, timestamped entries, and digital signature capture for audit-friendly records.",
-        tags: ["Kotlin", "Camera API", "MVVM"]
-    },
-    {
-        id: 2,
-        title: "Painting Process Tracker",
-        desc: "Mobile solution to digitize and monitor the complex painting process of production parts. Allows task assignment, real-time progress tracking, and comprehensive reporting to analyze process quality.",
-        tags: ["Kotlin", "API Integration", "Real-time DB", "Analytics"]
-    },
-    {
-        id: 3,
-        title: "Online Food Ordering App",
-        desc: "Food ordering platform allowing users to browse menus, customize dishes, and place orders with integrated payment gateways. Features real-time order tracking and estimated delivery times.",
-        tags: ["Flutter", "Payment Gateway", "Geolocation", "State Management"]
-    },
-    {
-        id: 4,
-        title: "Image Classification Model",
-        desc: "Developed a high-accuracy Convolutional Neural Network (CNN) for image classification as part of the LKS Artificial Intelligence 2023 competition. Optimized for real-time inference and deployed for practical use cases.",
-        tags: ["Python", "TensorFlow", "CNN", "Computer Vision"]
-    }
+const EASE = [0.32, 0.72, 0, 1];
+
+const TABS = [
+    { id: 'projects', label: 'Projects' },
+    { id: 'achievements', label: 'Achievements' },
+    { id: 'stack', label: 'Tech Stack' },
 ];
 
-const ProjectCard = ({ project, index }) => {
+function SegmentedControl({ value, onChange }) {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="h-full group relative p-6 md:p-8 bg-gradient-to-br from-white/[0.02] to-transparent backdrop-blur-[2px] border border-white/10 rounded-3xl overflow-hidden hover:border-brand-500/30 transition-all duration-300 flex flex-col shadow-xl"
-        >
-            {/* Hover Glow Effect */}
-            <div className="absolute inset-0 bg-brand-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-            <div className="relative z-10 flex flex-col h-full">
-                <div className="flex justify-between items-start mb-4">
-                    <h3 className="text-xl md:text-2xl font-display font-bold text-white group-hover:text-brand-300 transition-colors line-clamp-2">
-                        {project.title}
-                    </h3>
-                    {project.link && (
-                        <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-gray-400 hover:text-brand-400 transition-colors p-2 hover:bg-white/5 rounded-full"
-                        >
-                            <FiExternalLink size={24} />
-                        </a>
+        <div role="tablist" className="inline-flex rounded-full bg-slate-900/[0.06] p-1">
+            {TABS.map((tab) => (
+                <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={value === tab.id}
+                    onClick={() => onChange(tab.id)}
+                    className={`relative rounded-full px-3 sm:px-4 md:px-6 py-2 text-[13px] sm:text-sm font-semibold transition-colors ${value === tab.id ? 'text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
+                >
+                    {value === tab.id && (
+                        <motion.span
+                            layoutId="segment-thumb"
+                            className="absolute inset-0 rounded-full bg-white shadow-[0_3px_8px_rgba(15,23,42,0.12),0_1px_1px_rgba(15,23,42,0.06)]"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        />
                     )}
-                </div>
+                    <span className="relative">{tab.label}</span>
+                </button>
+            ))}
+        </div>
+    );
+}
 
-                <p className="text-gray-400 leading-relaxed mb-6 flex-grow overflow-y-auto pr-2 scrollbar-none text-sm md:text-base">
-                    {project.desc}
-                </p>
+function ProjectCard({ project, index, featured }) {
+    const primary = project.live || project.code;
 
-                {/* Tech Chips */}
-                <div className="flex flex-wrap gap-2 mt-auto">
-                    {project.tags.map((tag, i) => (
-                        <span
-                            key={i}
-                            className="px-3 py-1 text-xs font-mono font-medium rounded-full bg-white/5 border border-white/10 text-brand-200 group-hover:bg-brand-500/20 group-hover:border-brand-500/30 transition-colors"
-                        >
+    return (
+        <motion.article
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: index * 0.06, ease: EASE }}
+            whileHover={{ y: -6 }}
+            className={`group glass-light flex flex-col rounded-[1.75rem] p-2 text-slate-900 ${featured ? 'lg:col-span-2' : ''}`}
+        >
+            <a
+                href={primary}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${project.title}`}
+                className="relative block aspect-[16/10] overflow-hidden rounded-[1.4rem] bg-slate-100"
+            >
+                <img
+                    src={project.image}
+                    alt={`${project.title} screenshot`}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
+                />
+                <span className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-slate-800 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:rotate-45">
+                    <FiArrowUpRight />
+                </span>
+            </a>
+            <div className="flex flex-1 flex-col p-4">
+                <h3 className="font-display text-xl font-bold tracking-tight">{project.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{project.desc}</p>
+                <div className="flex flex-wrap gap-1.5 pt-4">
+                    {project.tags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-slate-900/[0.05] px-2.5 py-1 text-xs font-medium text-slate-600">
                             {tag}
                         </span>
                     ))}
                 </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                    {project.live && (
+                        <a href={project.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-transform hover:scale-[1.04] active:scale-95">
+                            <FiArrowUpRight /> Live site
+                        </a>
+                    )}
+                    {project.extra && (
+                        <a href={project.extra.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm transition-transform hover:scale-[1.04] active:scale-95">
+                            <FiArrowUpRight /> {project.extra.label}
+                        </a>
+                    )}
+                    <a href={project.code} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm transition-transform hover:scale-[1.04] active:scale-95">
+                        <FiGithub /> Code
+                    </a>
+                </div>
             </div>
-        </motion.div>
+        </motion.article>
     );
-};
+}
+
+function Achievements({ onOpen }) {
+    return (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {achievements.map((item, i) => (
+                <motion.button
+                    key={item.id}
+                    type="button"
+                    disabled={!item.image}
+                    onClick={() => onOpen(item)}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: i * 0.05, ease: EASE }}
+                    whileHover={item.image ? { y: -6 } : undefined}
+                    className="glass-light rounded-[1.75rem] p-2 text-left text-slate-900 disabled:cursor-default"
+                >
+                    {item.image ? (
+                        <div className="h-40 overflow-hidden rounded-[1.4rem] bg-slate-100">
+                            <img src={item.image} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                        </div>
+                    ) : (
+                        <div className="h-40 rounded-[1.4rem] bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                            <FiAward className="text-4xl text-slate-400" />
+                        </div>
+                    )}
+                    <div className="p-4">
+                        <p className="font-semibold">{item.title}</p>
+                        <p className="mt-1 text-sm text-slate-500">
+                            {item.detail}{item.date && ` · ${item.date}`}
+                        </p>
+                    </div>
+                </motion.button>
+            ))}
+        </div>
+    );
+}
+
+function Stack() {
+    return (
+        <div className="grid grid-cols-4 sm:grid-cols-5 gap-x-4 gap-y-8 max-w-3xl mx-auto">
+            {techs.map(({ Icon, color, name }, i) => (
+                <motion.div
+                    key={name}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20, delay: i * 0.04 }}
+                    className="flex flex-col items-center gap-2"
+                >
+                    <motion.div
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        className="glass-light flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-[22%]"
+                    >
+                        <Icon className="text-3xl md:text-4xl" style={{ color }} />
+                    </motion.div>
+                    <span className="text-xs font-medium text-slate-600">{name}</span>
+                </motion.div>
+            ))}
+        </div>
+    );
+}
+
+function CertificateModal({ item, onClose }) {
+    return createPortal(
+        <AnimatePresence>
+            {item && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    onClick={onClose}
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md"
+                >
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="glass-light relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[2rem] p-3 text-slate-900"
+                        data-lenis-prevent
+                    >
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close"
+                            className="absolute top-5 right-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow backdrop-blur"
+                        >
+                            <FiX />
+                        </button>
+                        <img src={item.image} alt={`${item.title} certificate`} className="w-full rounded-[1.5rem]" />
+                        <div className="p-4">
+                            <p className="text-lg font-semibold">{item.title}</p>
+                            <p className="text-sm text-slate-500">{item.detail}{item.date && ` · ${item.date}`}</p>
+                        </div>
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>,
+        document.body,
+    );
+}
 
 export default function Portfolio() {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [itemsPerView, setItemsPerView] = useState(1);
+    const [tab, setTab] = useState('projects');
+    const [certificate, setCertificate] = useState(null);
 
-
+    // About's folders open a specific tab via this event.
     useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth >= 768) {
-                setItemsPerView(3);
-            } else {
-                setItemsPerView(1);
-            }
-        };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        const onTab = (e) => setTab(e.detail);
+        window.addEventListener('portfolio:tab', onTab);
+        return () => window.removeEventListener('portfolio:tab', onTab);
     }, []);
 
-    const slideNext = () => {
-        setCurrentIndex((prev) => {
-
-            const maxIndex = projects.length - itemsPerView;
-            if (prev >= maxIndex) return 0;
-            return prev + 1;
-        });
-    };
-
-    const slidePrev = () => {
-        setCurrentIndex((prev) => {
-            const maxIndex = projects.length - itemsPerView;
-            if (prev <= 0) return maxIndex;
-            return prev - 1;
-        });
-    };
-
+    // The section is pulled up over the tail of the zoom so the paper never sits empty.
     return (
-        <section id="portfolio" className="min-h-screen py-20 pt-32 relative z-10 flex flex-col items-center justify-center overflow-hidden">
-            <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className="text-4xl md:text-5xl font-display font-bold mb-12 text-center"
-            >
-                Selected Works
-            </motion.h2>
-
-            <div className="relative w-full max-w-7xl mx-auto px-4 md:px-12">
-
-                {/* Navigation Buttons: Side of the Carousel */}
-                <div className="absolute top-1/2 -translate-y-1/2 left-1 md:-left-8 z-30 pointer-events-auto">
-                    <button
-                        onClick={slidePrev}
-                        className="bg-white/5 hover:bg-white/10 backdrop-blur-md p-3 md:p-4 rounded-full text-white transition-all border border-white/10 hover:border-brand-500/50 shadow-lg active:scale-95"
-                    >
-                        <FiChevronLeft size={24} className="md:w-8 md:h-8" />
-                    </button>
-                </div>
-
-                <div className="absolute top-1/2 -translate-y-1/2 right-1 md:-right-8 z-30 pointer-events-auto">
-                    <button
-                        onClick={slideNext}
-                        className="bg-white/5 hover:bg-white/10 backdrop-blur-md p-3 md:p-4 rounded-full text-white transition-all border border-white/10 hover:border-brand-500/50 shadow-lg active:scale-95"
-                    >
-                        <FiChevronRight size={24} className="md:w-8 md:h-8" />
-                    </button>
-                </div>
-
-                {/* Carousel Window */}
-                <div className="overflow-hidden w-full">
-                    <motion.div
-                        className="flex"
-                        drag="x"
-                        dragConstraints={{ left: 0, right: 0 }}
-                        dragElastic={0.2}
-                        onDragEnd={(e, { offset, velocity }) => {
-                            const swipe = offset.x;
-                            const swipeThreshold = 50;
-
-                            if (swipe < -swipeThreshold || velocity.x < -500) {
-                                slideNext();
-                            } else if (swipe > swipeThreshold || velocity.x > 500) {
-                                slidePrev();
-                            }
-                        }}
-                        animate={{
-                            x: `-${currentIndex * (100 / itemsPerView)}%`
-                        }}
-                        transition={{
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 30
-                        }}
-                    >
-                        {projects.map((project, index) => (
-                            <div
-                                key={project.id}
-                                className={`flex-shrink-0 p-8 md:p-4 box-border`}
-                                style={{
-                                    width: `${100 / itemsPerView}%`
-                                }}
-                            >
-                                <div className="h-[500px]">
-                                    <ProjectCard project={project} index={index} />
-                                </div>
-                            </div>
-                        ))}
-                    </motion.div>
-                </div>
-
+        <section id="portfolio" className="relative z-10 -mt-[85vh] bg-[linear-gradient(to_bottom,transparent,var(--color-paper)_16vh)] text-slate-900 px-5 md:px-[6%] pt-[16vh] pb-24 overflow-hidden">
+            {/* Pastel fields for the glass to pick up */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_16vh,black_50vh)]">
+                <div className="absolute top-10 -left-40 h-[40rem] w-[40rem] rounded-full bg-sky-300/40 blur-[120px]" />
+                <div className="absolute top-1/3 -right-40 h-[36rem] w-[36rem] rounded-full bg-lime-200/50 blur-[120px]" />
+                <div className="absolute bottom-0 left-1/4 h-[30rem] w-[30rem] rounded-full bg-orange-200/40 blur-[120px]" />
             </div>
+
+            <div className="relative mx-auto max-w-7xl">
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, ease: EASE }}
+                    className="flex flex-col items-center text-center"
+                >
+                    <h2 className="font-display text-5xl md:text-7xl font-bold tracking-[-0.04em]">Portfolio</h2>
+                    <p className="mt-4 max-w-md text-slate-500">
+                        Things I’ve built and shipped, straight from my GitHub.
+                    </p>
+                    <div className="mt-10">
+                        <SegmentedControl value={tab} onChange={setTab} />
+                    </div>
+                </motion.div>
+
+                <div className="mt-12 min-h-[480px]">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={tab}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                        >
+                            {tab === 'projects' && (
+                                <div className="grid gap-4 md:gap-5 md:grid-cols-2 lg:grid-cols-3">
+                                    {projects.map((p, i) => <ProjectCard key={p.id} project={p} index={i} featured={i === 0} />)}
+                                </div>
+                            )}
+                            {tab === 'achievements' && <Achievements onOpen={setCertificate} />}
+                            {tab === 'stack' && <Stack />}
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
+            </div>
+
+            <CertificateModal item={certificate} onClose={() => setCertificate(null)} />
         </section>
     );
 }

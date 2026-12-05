@@ -1,130 +1,110 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FiGithub, FiAlertTriangle, FiX, FiCheck, FiLinkedin } from 'react-icons/fi';
-import Magnetic from '../UI/Magnetic';
-import BubbleText from '../UI/BubbleText';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FiGithub, FiLinkedin, FiMail, FiFileText, FiInfo, FiX } from 'react-icons/fi';
+import { profile } from '../../data/content';
+
+const EASE = [0.32, 0.72, 0, 1];
+
+const pill = 'inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-transform duration-300 hover:scale-[1.04] active:scale-95';
 
 export default function Contact({ onOpenCV }) {
-    const [showGithubModal, setShowGithubModal] = useState(false);
+    const [showGithubNote, setShowGithubNote] = useState(false);
 
     return (
-        <section id="contact" className="min-h-[60vh] py-20 px-6 relative z-10 flex flex-col items-center justify-center">
+        <section id="contact" className="relative bg-paper text-slate-900 px-5 md:px-[6%] pt-8 pb-10 overflow-hidden">
+            <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 h-[36rem] w-[60rem] rounded-full bg-sky-300/35 blur-[140px]" />
+
             <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="w-full max-w-3xl bg-gradient-to-br from-white/[0.02] to-transparent backdrop-blur-[2px] border border-white/10 p-12 rounded-3xl text-center shadow-2xl relative overflow-hidden"
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.9, ease: EASE }}
+                className="glass-light relative mx-auto max-w-4xl rounded-[2.5rem] px-6 py-14 md:px-16 md:py-20 text-center"
             >
-                <h2 className="text-4xl md:text-5xl font-display font-bold mb-8">Ready to Collaborate?</h2>
-                <BubbleText
-                    as="p"
-                    className="text-gray-400 text-lg mb-10 max-w-md mx-auto cursor-default"
-                    baseTextColor="text-gray-400"
-                    text="Currently open for new opportunities in mobile and web development. Let's create something extraordinary."
-                />
+                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">Contact</p>
+                <h2 className="mt-4 font-display text-4xl md:text-6xl font-bold tracking-[-0.04em]">
+                    Let’s build something
+                    <br className="hidden md:block" /> together.
+                </h2>
+                <p className="mx-auto mt-5 max-w-md text-slate-500">
+                    Open to frontend and mobile roles, internships and freelance work.
+                </p>
 
-                <div className="flex flex-col md:flex-row gap-6 justify-center items-center">
-                    <Magnetic>
-                        <a
-                            href="mailto:revaldyaji@gmail.com"
-                            className="px-8 py-4 bg-white text-space-900 font-bold rounded-full text-lg hover:bg-brand-400 transition-colors inline-block"
-                        >
-                            revaldyaji@gmail.com
-                        </a>
-                    </Magnetic>
-
-                    <Magnetic>
-                        <button
-                            onClick={onOpenCV}
-                            className="px-8 py-4 border border-white/20 text-white font-bold rounded-full text-lg hover:bg-white/10 transition-colors backdrop-blur-sm"
-                        >
-                            Download CV
-                        </button>
-                    </Magnetic>
-
-                    <Magnetic>
-                        <a
-                            href="https://www.linkedin.com/in/revaldy-sandy-a4657b219/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-4 border border-white/20 text-white font-bold rounded-full text-lg hover:bg-white/10 hover:text-brand-300 transition-colors backdrop-blur-sm flex items-center gap-2"
-                        >
-                            <FiLinkedin size={24} />
-                            <span className="md:hidden">LinkedIn</span>
-                        </a>
-                    </Magnetic>
-
-                    <Magnetic>
-                        <button
-                            onClick={() => setShowGithubModal(true)}
-                            className="p-4 border border-white/20 text-white font-bold rounded-full text-lg hover:bg-white/10 hover:text-brand-300 transition-colors backdrop-blur-sm flex items-center gap-2"
-                        >
-                            <FiGithub size={24} />
-                            <span className="md:hidden">GitHub</span>
-                        </button>
-                    </Magnetic>
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                    <a href={`mailto:${profile.email}`} className={`${pill} bg-slate-900 text-white`}>
+                        <FiMail /> {profile.email}
+                    </a>
+                    <button type="button" onClick={onOpenCV} className={`${pill} bg-white text-slate-900 shadow-sm`}>
+                        <FiFileText /> View CV
+                    </button>
+                    <a
+                        href={profile.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn"
+                        className={`${pill} bg-white text-slate-900 shadow-sm`}
+                    >
+                        <FiLinkedin /> LinkedIn
+                    </a>
+                    <button type="button" onClick={() => setShowGithubNote(true)} className={`${pill} bg-white text-slate-900 shadow-sm`}>
+                        <FiGithub /> GitHub
+                    </button>
                 </div>
             </motion.div>
 
-            <footer className="absolute bottom-4 text-white/20 text-sm font-mono text-center w-full">
-                © {new Date().getFullYear()} Revaldy Sandy Aji.
+            <footer className="relative mt-16 text-center text-xs text-slate-400">
+                © {new Date().getFullYear()} {profile.name}
             </footer>
 
             <AnimatePresence>
-                {showGithubModal && (
+                {showGithubNote && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
-                        onClick={() => setShowGithubModal(false)}
+                        onClick={() => setShowGithubNote(false)}
+                        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md"
                     >
                         <motion.div
-                            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-                            animate={{ scale: 1, opacity: 1, y: 0 }}
-                            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                            className="bg-space-800 border border-white/10 p-8 rounded-2xl max-w-md w-full shadow-2xl relative"
+                            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                             onClick={(e) => e.stopPropagation()}
+                            className="glass-light relative w-full max-w-sm rounded-[2rem] p-7 text-center text-slate-900"
                         >
                             <button
-                                onClick={() => setShowGithubModal(false)}
-                                className="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors"
+                                type="button"
+                                aria-label="Close"
+                                onClick={() => setShowGithubNote(false)}
+                                className="absolute top-4 right-4 text-slate-400 hover:text-slate-700"
                             >
-                                <FiX size={24} />
+                                <FiX size={20} />
                             </button>
-
-                            <div className="flex flex-col items-center text-center">
-                                <div className="w-16 h-16 bg-yellow-500/10 rounded-full flex items-center justify-center mb-6 text-yellow-500">
-                                    <FiAlertTriangle size={32} />
-                                </div>
-
-                                <h3 className="text-2xl font-bold mb-4">Just a heads up!</h3>
-
-                                <p className="text-gray-300 mb-8 leading-relaxed">
-                                    This is my <span className="text-white font-bold">second account</span>.
-                                    Unfortunately, my first account was flagged by GitHub.
-                                    I am currently rebuilding my presence here.
-                                </p>
-
-                                <div className="flex gap-4 w-full">
-                                    <button
-                                        onClick={() => setShowGithubModal(false)}
-                                        className="flex-1 px-6 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-colors font-semibold"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <a
-                                        href="https://github.com/MuchhammadRevaldy"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={() => setShowGithubModal(false)}
-                                        className="flex-1 px-6 py-3 rounded-xl bg-white text-space-900 hover:bg-brand-400 transition-colors font-semibold flex items-center justify-center gap-2"
-                                    >
-                                        <span>Continue</span>
-                                        <FiCheck size={18} />
-                                    </a>
-                                </div>
+                            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                                <FiInfo size={26} />
+                            </div>
+                            <h3 className="text-xl font-semibold">Just a heads up</h3>
+                            <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                                This is my <span className="font-semibold text-slate-800">second GitHub account</span>. My first one was flagged, so I’m rebuilding my presence here.
+                            </p>
+                            <div className="mt-6 grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowGithubNote(false)}
+                                    className="rounded-2xl bg-slate-900/[0.06] py-3 text-sm font-semibold"
+                                >
+                                    Cancel
+                                </button>
+                                <a
+                                    href={profile.github}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setShowGithubNote(false)}
+                                    className="rounded-2xl bg-tint py-3 text-sm font-semibold text-white"
+                                >
+                                    Continue
+                                </a>
                             </div>
                         </motion.div>
                     </motion.div>
