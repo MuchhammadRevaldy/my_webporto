@@ -75,11 +75,29 @@ export const experience = [
     },
 ];
 
-// Projects mirror the public repos on github.com/MuchhammadRevaldy.
-// Thumbnails live in public/projects.
+// Projects mirror the repos on github.com/MuchhammadRevaldy, plus team work.
+// Thumbnails live in public/projects. Leave out `live` and `code` when there is
+// nothing public to open; `note` then explains why.
 const repo = (name) => `https://github.com/MuchhammadRevaldy/${name}`;
 
 export const projects = [
+    {
+        id: 'kedai-de-santos',
+        title: 'Kedai De Santos',
+        desc: 'Ordering, POS and stock system for a café. Guests scan a table QR to order and pay with QRIS, the cashier runs the order queue on a tablet, and ingredient stock is deducted automatically from recipes.',
+        tags: ['Next.js', 'TypeScript', 'Supabase', 'Midtrans'],
+        image: '/projects/kedai-de-santos.webp',
+        note: 'Private repo',
+    },
+    {
+        id: 'urbaninsight',
+        title: 'UrbanInsight AI',
+        desc: 'A WebGIS platform for urban planning, built as a team. It maps heat, flood risk, green equity and population on a city grid, then simulates where planting trees would help most.',
+        tags: ['React', 'MapLibre GL', 'FastAPI', 'Team project'],
+        image: '/projects/urbaninsight.webp',
+        live: 'https://web-gis-proxo.vercel.app',
+        code: 'https://github.com/litelmurpi/web-gis-proxo',
+    },
     {
         id: 'tani-muda',
         title: 'Tani Muda',

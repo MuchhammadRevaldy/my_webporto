@@ -161,6 +161,10 @@ export default function Hero({ ready }) {
     };
 
     const latest = projects[0];
+    const latestUrl = latest.live || latest.code;
+    const latestLink = latestUrl
+        ? { href: latestUrl, target: '_blank', rel: 'noopener noreferrer' }
+        : { href: '#portfolio', onClick: (e) => { e.preventDefault(); scrollToId('portfolio'); } };
 
     return (
         <section
@@ -257,9 +261,7 @@ export default function Hero({ ready }) {
             {/* Right: latest project + a note that types itself */}
             <motion.div style={{ opacity: fade }} className="absolute right-[4%] top-[13%] hidden lg:block z-10 w-[min(19vw,260px)]">
                 <motion.a
-                    href={latest.live || latest.code}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...latestLink}
                     initial={{ opacity: 0, y: 20, rotate: 3 }}
                     animate={ready ? { opacity: 1, y: 0, rotate: 0 } : undefined}
                     transition={{ delay: 0.6, duration: 1, ease: EASE }}

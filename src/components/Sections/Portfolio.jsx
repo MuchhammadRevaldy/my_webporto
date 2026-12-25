@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FiArrowUpRight, FiAward, FiGithub, FiX } from 'react-icons/fi';
+import { FiArrowUpRight, FiAward, FiGithub, FiLock, FiX } from 'react-icons/fi';
 import { projects, achievements, techs } from '../../data/content';
 
 const EASE = [0.32, 0.72, 0, 1];
@@ -40,6 +40,14 @@ function SegmentedControl({ value, onChange }) {
 
 function ProjectCard({ project, index, featured }) {
     const primary = project.live || project.code;
+    // Projects with nothing public to open get a plain, unlinked thumbnail.
+    const Thumb = primary ? 'a' : 'div';
+    const linkProps = primary && {
+        href: primary,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': `Open ${project.title}`,
+    };
 
     return (
         <motion.article
@@ -49,11 +57,8 @@ function ProjectCard({ project, index, featured }) {
             whileHover={{ y: -6 }}
             className={`group glass-light flex flex-col rounded-[1.75rem] p-2 text-slate-900 ${featured ? 'lg:col-span-2' : ''}`}
         >
-            <a
-                href={primary}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${project.title}`}
+            <Thumb
+                {...linkProps}
                 className="relative block aspect-[16/10] overflow-hidden rounded-[1.4rem] bg-slate-100"
             >
                 <img
@@ -62,10 +67,12 @@ function ProjectCard({ project, index, featured }) {
                     loading="lazy"
                     className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                 />
-                <span className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-slate-800 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:rotate-45">
-                    <FiArrowUpRight />
-                </span>
-            </a>
+                {primary && (
+                    <span className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-slate-800 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:rotate-45">
+                        <FiArrowUpRight />
+                    </span>
+                )}
+            </Thumb>
             <div className="flex flex-1 flex-col p-4">
                 <h3 className="font-display text-xl font-bold tracking-tight">{project.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{project.desc}</p>
@@ -87,9 +94,16 @@ function ProjectCard({ project, index, featured }) {
                             <FiArrowUpRight /> {project.extra.label}
                         </a>
                     )}
-                    <a href={project.code} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm transition-transform hover:scale-[1.04] active:scale-95">
-                        <FiGithub /> Code
-                    </a>
+                    {project.code && (
+                        <a href={project.code} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm transition-transform hover:scale-[1.04] active:scale-95">
+                            <FiGithub /> Code
+                        </a>
+                    )}
+                    {project.note && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/[0.05] px-4 py-2 text-xs font-semibold text-slate-600">
+                            <FiLock /> {project.note}
+                        </span>
+                    )}
                 </div>
             </div>
         </motion.article>
