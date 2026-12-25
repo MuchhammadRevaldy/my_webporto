@@ -215,7 +215,7 @@ export default function Navbar({ ready = true }) {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                className={`relative flex rounded-full select-none touch-none cursor-pointer transition-[background,border-color,box-shadow] duration-500 ${light ? 'glass-light' : 'glass'}`}
+                className={`relative flex rounded-full select-none touch-none cursor-pointer transition-[background,border-color,box-shadow] duration-500 ${light ? 'glass-light' : 'glass !bg-ink-950/55'}`}
                 style={{ padding: PAD }}
             >
                 {/* The glass lens */}

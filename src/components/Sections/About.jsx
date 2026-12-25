@@ -5,7 +5,7 @@ import { SiKotlin, SiLaravel, SiReact, SiThreedotjs } from 'react-icons/si';
 import { profile, education, experience, projects, achievements } from '../../data/content';
 import { scrollToId } from '../../lib/scroll';
 import { Magnetic, Spotlight } from '../UI/interactions';
-import Folder from '../UI/Folder';
+import CardStack from '../UI/CardStack';
 
 const EASE = [0.32, 0.72, 0, 1];
 
@@ -19,24 +19,27 @@ const reveal = (delay = 0, y = 32) => ({
 const awards = achievements.filter((a) => a.image);
 const certifications = achievements.filter((a) => !a.image);
 
-const folders = [
+const stacks = [
     {
         tab: 'projects',
-        label: 'Projects',
+        title: 'Projects',
         count: projects.length,
-        papers: projects.slice(0, 3).map((p) => ({ key: p.id, image: p.image })),
+        description: `${projects.slice(0, 3).map((p) => p.title).join(', ')} and more: web, Android and 3D work from GitHub.`,
+        cards: projects.map((p) => ({ key: p.id, image: p.image, title: p.title, focus: 'top' })),
     },
     {
         tab: 'achievements',
-        label: 'Awards',
+        title: 'Awards',
         count: awards.length,
-        papers: awards.map((a) => ({ key: a.id, image: a.image })),
+        description: 'Podium finishes and finals in cloud computing and programming competitions.',
+        cards: awards.map((a) => ({ key: a.id, image: a.image, title: a.title, focus: 'top' })),
     },
     {
         tab: 'achievements',
-        label: 'Certifications',
+        title: 'Certifications',
         count: certifications.length,
-        papers: certifications.map((c) => ({ key: c.id, title: c.title, subtitle: c.detail })),
+        description: 'Professional networking certifications from BNSP and MikroTik.',
+        cards: certifications.map((c) => ({ key: c.id, title: c.title, subtitle: c.detail })),
     },
 ];
 
@@ -251,10 +254,10 @@ export default function About({ onOpenCV }) {
             <AboutIntro onOpenCV={onOpenCV} />
 
             <div className="px-5 md:px-[6%]">
-            {/* Folders: hover to pull the contents out, click to jump to them */}
+            {/* Card decks: hover fans them, click shuffles, "See all" jumps to the list */}
             <div className="mx-auto max-w-7xl mt-8 md:mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-                {folders.map((f, i) => (
-                    <Folder key={f.tab} {...f} delay={i * 0.1} onOpen={() => openPortfolio(f.tab)} />
+                {stacks.map((st, i) => (
+                    <CardStack key={st.title} {...st} delay={i * 0.1} onOpen={() => openPortfolio(st.tab)} />
                 ))}
             </div>
 
